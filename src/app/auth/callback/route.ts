@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getPublicOrigin } from '@/lib/get-public-origin'
+import { isAllowedEmail } from '@/lib/allowed-email-domains'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(request: NextRequest) {
@@ -12,7 +13,8 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      if (data.user?.email?.endsWith('@alegra.com')) {
+      // @alegra.com y @alanube.com (misma organización de Google): ver allowed-email-domains.ts
+      if (isAllowedEmail(data.user?.email)) {
         return NextResponse.redirect(`${origin}${next}`)
       }
       await supabase.auth.signOut()
